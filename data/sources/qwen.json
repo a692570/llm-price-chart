@@ -234,6 +234,16 @@
      "status": "VERIFIED",
      "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
      "note": "Live page 2026-11-18: qwen4-max $4.5 (input $1.5), qwen3.8-max $6 still listed. Alibaba press release dated 2026-11-16 announces the release (https://www.alibabacloud.com/press-room/alibaba-unveils-qwen4-max; cache-hit price $0.075 stated there). Absent from the 2026-11-01 snapshot."
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "qwen4-max",
+     "output_usd_per_mtok": 4.5,
+     "launch_month": "Nov 2026",
+     "status": "VERIFIED",
+     "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+     "note": "Live page 28 Dec 2026. International scope, Singapore region."
     }
    ]
   },
@@ -471,6 +481,17 @@
      "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
      "note": "Live page shows 'Original $1.6 (20% off for a limited time)', i.e. about $1.28 while the promo runs.",
      "promo_output_usd_per_mtok": 1.28
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "qwen3.7-plus",
+     "output_usd_per_mtok": 1.6,
+     "launch_month": "May 2026",
+     "status": "VERIFIED",
+     "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+     "note": "Live page 28 Dec 2026. Listed as 'Original $1.6 (limited-time 20% discount)'; the original price is charted, as in earlier months.",
+     "promo_output_usd_per_mtok": 1.28
     }
    ]
   },
@@ -707,6 +728,16 @@
      "status": "VERIFIED",
      "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
      "note": "Flat $0.47 on the live page."
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "qwen3.8-flash",
+     "output_usd_per_mtok": 0.47,
+     "launch_month": "Aug 2026",
+     "status": "VERIFIED",
+     "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+     "note": "Live page 28 Dec 2026."
     }
    ]
   }

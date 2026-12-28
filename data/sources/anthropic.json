@@ -303,6 +303,18 @@
      "launch_source_url": "https://platform.claude.com/docs/en/release-notes/overview",
      "note": "Cheaper than Opus 5 ($25) and Opus 4.8; list price cut within the Opus tier. Uses the newer tokenizer (about 30% more tokens for the same text per the pricing page), so cost per document is higher than the per-MTok price suggests.",
      "launch_corroboration_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview"
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Claude Opus 5.6",
+     "output_usd_per_mtok": 20,
+     "launch_month": "Dec 26",
+     "status": "VERIFIED",
+     "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "note": "Live page 28 Dec 2026. Launched 21 Dec 2026 at the Opus 5.5 price; Opus 5.5 stays listed at $20.",
+     "launch_date": "2026-12-21",
+     "launch_source_url": "https://platform.claude.com/docs/en/release-notes/overview"
     }
    ]
   },
@@ -608,6 +620,18 @@
      "launch_source_url": "https://platform.claude.com/docs/en/release-notes/overview",
      "note": "Uses the newer tokenizer (about 30% more tokens for the same text per the pricing page), so cost per document is higher than the per-MTok price suggests.",
      "launch_corroboration_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Claude Sonnet 5.6",
+     "output_usd_per_mtok": 10,
+     "launch_month": "Dec 26",
+     "status": "VERIFIED",
+     "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "note": "Live page 28 Dec 2026. Launched 21 Dec 2026 at the Sonnet 5.5 price; Sonnet 5.5 stays listed at $10.",
+     "launch_date": "2026-12-21",
+     "launch_source_url": "https://platform.claude.com/docs/en/release-notes/overview"
     }
    ]
   },
@@ -913,6 +937,17 @@
      "launch_source_url": "https://platform.claude.com/docs/en/release-notes/overview",
      "note": "Standard rate for prompts up to 100,000 tokens ($0.10 in / $0.50 out); prompts over 100,000 tokens pay $0.50 in / $2.50 out. Uses the newer tokenizer (about 30% more tokens for the same text per the pricing page), so cost per document is higher than the per-MTok price suggests.",
      "launch_corroboration_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview"
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Claude Haiku 5.5",
+     "output_usd_per_mtok": 0.5,
+     "launch_month": "Oct 26",
+     "status": "VERIFIED",
+     "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "note": "Live page 28 Dec 2026. Rate for prompts up to 100,000 tokens; $2.50 above.",
+     "launch_date": "2026-10-07"
     }
    ]
   },
@@ -997,6 +1032,17 @@
      "launch_source_url": "https://platform.claude.com/docs/en/release-notes/overview",
      "note": "Price cut from $50 (Fable 5/5.1) to $40. Fable is a new top tier above Opus (separate price row from Jun 9, 2026); Claude Mythos models at the same price are gated to Project Glasswing or verified orgs and excluded. Uses the newer tokenizer (about 30% more tokens for the same text per the pricing page), so cost per document is higher than the per-MTok price suggests.",
      "launch_corroboration_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview"
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Claude Fable 5.2",
+     "output_usd_per_mtok": 40,
+     "launch_month": "Nov 26",
+     "status": "VERIFIED",
+     "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "note": "Live page 28 Dec 2026.",
+     "launch_date": "2026-11-09"
     }
    ]
   }

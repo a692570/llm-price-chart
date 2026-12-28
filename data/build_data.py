@@ -2,7 +2,7 @@
 """Turn research/*.json into the compact lineage data embedded in index.html."""
 import json, re, sys
 R = 'data/sources/'
-N = 23
+N = 24
 
 def load(f):
     return json.load(open(R + f + '.json'))
@@ -74,7 +74,7 @@ def lab_qwen(raw, i):
 
 def lab_minimax(raw, i):
     s = raw.replace('MiniMax-', '')
-    s = s.replace('M2.5-lightning / highspeed', 'M2.5 lightning').replace('M2.7-highspeed', 'M2.7 highspeed')
+    s = s.replace('M2.5-lightning / highspeed', 'M2.5 lightning').replace('M2.7-highspeed', 'M2.7 highspeed').replace('M4-Highspeed', 'M4 highspeed')
     return s.replace('M3.1-Flash', 'M3.1 Flash')
 
 def lab_glm(raw, i):
@@ -130,6 +130,7 @@ for t in ['Mini', 'Nano']:
 
 # ---------------- Google ----------------
 # Pro line: 1.5 Pro > 2.5 Pro > 3 Pro / 3.1 Pro (preview-only, never GA) > Gemini 4 Argon / Carbon.
+# The Argon and Carbon intro price ended Nov 30 2026.
 # Google dropped the Pro name for Gemini 4; Argon was labelled "our flagship reasoning model" on the Nov 1 2026 pricing snapshot.
 def synth(i, model, price, status='VERIFIED'):
     return {'index': i, 'output_usd_per_mtok': price, 'model': model, 'status': status}
@@ -139,10 +140,10 @@ gp = tier('google', 'Pro')
 pro = [p for p in gp if p['index'] <= 9] \
     + [synth(i, 'Gemini 3 Pro (preview)', 12.0) for i in (10, 11, 12)] \
     + [synth(i, 'Gemini 3.1 Pro (preview)', 12.0) for i in range(13, 21)] \
-    + [p for p in gp if p['index'] in (21, 22)]
-d, u, n = series(pro, google_label, suffix=lambda i: ' (intro price)' if i >= 21 else '')
+    + [p for p in gp if p['index'] >= 21]
+d, u, n = series(pro, google_label, suffix=lambda i: ' (intro price)' if i in (21, 22) else '')
 L.append(finish('Google', 'Google', 'Pro', d, u, n))
-# Flash line: 2.5 Flash > 3 Flash (preview, from Dec 17 2025) > 3.5 to 3.8 Flash > Gemini 4 Hydrogen
+# Flash line: 2.5 Flash > 3 Flash (preview, from Dec 17 2025) > 3.5 to 3.8 Flash > Gemini 4 Hydrogen > Gemini Helium
 gf = [p for p in tier('google', 'Flash') if not 11 <= p['index'] <= 15] \
     + [synth(i, 'Gemini 3 Flash (preview)', 3.0, 'VERIFIED' if i <= 13 else 'UNVERIFIED') for i in range(11, 16)]
 d, u, n = series(gf, google_label, suffix=lambda i: ' (intro price)' if i in (19, 20, 21) else '')

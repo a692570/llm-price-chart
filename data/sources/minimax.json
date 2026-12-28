@@ -234,12 +234,22 @@
      "status": "VERIFIED",
      "source_url": "https://platform.minimax.io/docs/pricing/overview",
      "note": "Live page 2026-11-18: list $2.40, 'Permanent 50% off' $1.20 for <=512K input."
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "MiniMax-M4",
+     "output_usd_per_mtok": 3.1,
+     "launch_month": "Dec 2026",
+     "status": "VERIFIED",
+     "source_url": "https://platform.minimax.io/docs/pricing/overview",
+     "note": "Live page 28 Dec 2026. Launched 3 Dec 2026 (https://platform.minimax.io/docs/release-notes/models). MiniMax-M3 moved to the legacy table at $1.20."
     }
    ]
   },
   {
    "tier": "Highspeed (M2.5 lightning/highspeed, M2.7-highspeed)",
-   "mapping": "Same model as the flagship at 2x price for faster output; only exists Feb-Oct 2026.",
+   "mapping": "Same model as the flagship at 2x price for faster output; Feb to Oct 2026, then again from Dec 2026 with M4.",
    "points": [
     {
      "month": "Feb 26",
@@ -330,6 +340,16 @@
      "status": "VERIFIED",
      "source_url": "https://web.archive.org/web/20261002184926/https://platform.minimax.io/docs/guides/pricing-paygo",
      "note": "$2.4. Not listed on the live Nov 18 page, so the tier ends here."
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "MiniMax-M4-Highspeed",
+     "output_usd_per_mtok": 6.2,
+     "launch_month": "Dec 2026",
+     "status": "VERIFIED",
+     "source_url": "https://platform.minimax.io/docs/pricing/overview",
+     "note": "Live page 28 Dec 2026. The tier returns with M4 at twice the M4 price, the same ratio as M2.5 and M2.7."
     }
    ]
   },
@@ -356,6 +376,16 @@
      "status": "VERIFIED",
      "source_url": "https://platform.minimax.io/docs/pricing/overview",
      "note": "Live page 2026-11-18: $0.15 input, $0.60 output, $0.015 cache read."
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "MiniMax-M3.1-Flash",
+     "output_usd_per_mtok": 0.6,
+     "launch_month": "Oct 2026",
+     "status": "VERIFIED",
+     "source_url": "https://platform.minimax.io/docs/pricing/overview",
+     "note": "Live page 28 Dec 2026."
     }
    ]
   }
@@ -371,7 +401,7 @@
  "gaps": [
   "Jan-Sep 2025 prices come from the official launch posts (Text-01 2025.1.15, M1 06.16.2025) and are carried forward, because no contemporaneous pricing page could be fetched (the Apr and Jul 2025 platform_overview pages show input prices only; earliest platform.minimax.io pricing capture is 2025-10-25, which shows the same prices). A mid-2025 price change would not be visible.",
   "M2.5 release day not given in the release notes (month only: Feb 2026).",
-  "Highspeed tier excluded after Oct 26 because the live page lists only M3 and M3.1-Flash.",
+  "Highspeed has no Nov 26 point: the 18 Nov and 30 Nov 2026 pages list no text Highspeed model. It returns in Dec 26 as MiniMax-M4-Highspeed.",
   "M3 priority tier (1.5x, $3.60 effective output) not modeled as a separate tier.",
   "M3.1-Flash price at launch (2026-10-19) not seen; first price evidence is the Nov 4 snapshot."
  ]

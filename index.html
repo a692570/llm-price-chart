@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LLM API Price Tracker</title>
-<meta name="description" content="Output price per 1M tokens for 11 LLM providers, Jan 2025 to Nov 2026, tracked tier by tier: Opus against Opus, Sonnet against Sonnet, Flash against Flash.">
+<meta name="description" content="Output price per 1M tokens for 11 LLM providers, Jan 2025 to Dec 2026, tracked tier by tier: Opus against Opus, Sonnet against Sonnet, Flash against Flash.">
 <style>
   @font-face { font-family: 'Geist Mono'; src: url('fonts/GeistMono-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; }
   @font-face { font-family: 'Geist Mono'; src: url('fonts/GeistMono-SemiBold.ttf') format('truetype'); font-weight: 500 700; font-style: normal; }
@@ -173,14 +173,14 @@
 <body>
 
 <header>
-  <div class="eyebrow">Output price per 1M tokens &middot; Jan 2025 to <span data-last>Nov 2026</span></div>
+  <div class="eyebrow">Output price per 1M tokens &middot; Jan 2025 to <span data-last>Dec 2026</span></div>
   <h1>LLM API Price Tracker</h1>
 
   <div class="stats" id="stats"></div>
 </header>
 
 <section>
-  <h2>Same tier, first month and <span data-last>Nov 2026</span></h2>
+  <h2>Same tier, first month and <span data-last>Dec 2026</span></h2>
   <div class="key" id="boardKey"></div>
   <div class="board" id="board"></div>
 </section>
@@ -196,7 +196,7 @@
   <div class="moves" id="moves"></div>
 </section>
 
-<div class="notes">Source: provider pricing pages and launch posts, 18 Nov 2026</div>
+<div class="notes">Source: provider pricing pages and launch posts, 28 Dec 2026</div>
 <div class="credit">Abhishek Sharma &middot; <a href="https://www.linkedin.com/in/absheksharma/" target="_blank" rel="noopener">linkedin.com/in/absheksharma</a></div>
 
 <div id="tip"></div>
@@ -204,52 +204,52 @@
 <script>
 /* ------------------------------------------------------------------
    Data. One entry per tier lineage: the same named tier tracked across
-   model generations. Monthly output price, Jan 2025 (index 0) to Nov 2026
-   (index 22). d = price (null before the tier existed or after it ended),
+   model generations. Monthly output price, Jan 2025 (index 0) to Dec 2026
+   (index 23). d = price (null in months the tier was not sold),
    u = 1 where the price could not be confirmed from a dated source,
    m = model name that took effect at each change point.
    hist = shown on the history charts only.
    ------------------------------------------------------------------ */
-const MONTHS = ['Jan 25','Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26'];
+const MONTHS = ['Jan 25','Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26','Sep 26','Oct 26','Nov 26','Dec 26'];
 const LAST = MONTHS.length - 1;
 const MIN_MONTHS = 3;    // a tier needs a quarter of history to appear in the first-vs-now board
 
 const L = [
-  {"prov":"Anthropic","grp":"Anthropic","tier":"Fable","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,50,50,50,50,50,40],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"17":"Fable 5","20":"Fable 5.1","22":"Fable 5.2"}},
-  {"prov":"Anthropic","grp":"Anthropic","tier":"Opus","d":[75,75,75,75,75,75,75,75,75,75,25,25,25,25,25,25,25,25,25,25,20,20,20],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Opus 3","4":"Opus 4","7":"Opus 4.1","10":"Opus 4.5","13":"Opus 4.6","15":"Opus 4.7","16":"Opus 4.8","18":"Opus 5","20":"Opus 5.5"}},
-  {"prov":"Anthropic","grp":"Anthropic","tier":"Sonnet","d":[15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,10,10,10,10,10,10],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Sonnet 3.5","1":"Sonnet 3.7","4":"Sonnet 4","8":"Sonnet 4.5","13":"Sonnet 4.6","17":"Sonnet 5","20":"Sonnet 5.5"}},
-  {"prov":"Anthropic","grp":"Anthropic","tier":"Haiku","d":[4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,0.5,0.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Haiku 3.5","9":"Haiku 4.5","21":"Haiku 5.5"}},
-  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Frontier","d":[10,10,10,8,8,8,8,10,10,10,10,14,14,14,15,30,30,30,null,null,null,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"GPT-4o","3":"GPT-4.1","7":"GPT-5","10":"GPT-5.1","11":"GPT-5.2","14":"GPT-5.4","15":"GPT-5.5"},"hist":1},
-  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Astra","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,50,50,40],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"20":"GPT-6 Astra","22":"GPT-6.2 Astra"}},
-  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Sol","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,30,20,10,10,10],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"18":"GPT-5.6 Sol","19":"GPT-5.6 Sol","20":"GPT-6.1 Sol","22":"GPT-6.2 Sol"}},
-  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Terra","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,12,12,12,5,5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"18":"GPT-5.6 Terra","21":"GPT-6.1 Terra"}},
-  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Luna","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.2,1.2,0.5,0.5,0.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"18":"GPT-5.6 Luna","20":"GPT-6 Luna"}},
-  {"prov":"OpenAI","grp":"OpenAI Mini and Nano","tier":"Mini","d":[0.6,0.6,0.6,1.6,1.6,1.6,1.6,2.0,2.0,2.0,2.0,2.0,2.0,2.0,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"GPT-4o mini","3":"GPT-4.1 mini","7":"GPT-5 mini","14":"GPT-5.4 mini"}},
-  {"prov":"OpenAI","grp":"OpenAI Mini and Nano","tier":"Nano","d":[null,null,null,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,1.25,1.25,1.25,1.25,1.25,1.25,1.25,1.25,1.25],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"3":"GPT-4.1 nano","7":"GPT-5 nano","14":"GPT-5.4 nano"}},
-  {"prov":"Google","grp":"Google","tier":"Pro","d":[5.0,5.0,5.0,5.0,5.0,10.0,10.0,10.0,10.0,10.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,10.0,10.0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Gemini 1.5 Pro","5":"Gemini 2.5 Pro","10":"Gemini 3 Pro (preview)","13":"Gemini 3.1 Pro (preview)","21":"Gemini 4 Argon (intro price)","22":"Gemini 4 Carbon (intro price)"}},
-  {"prov":"Google","grp":"Google","tier":"Flash","d":[0.3,0.4,0.4,0.4,0.4,2.5,2.5,2.5,2.5,2.5,2.5,3.0,3.0,3.0,3.0,3.0,9.0,9.0,7.5,3.75,3.75,3.75,7.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0],"m":{"0":"Gemini 1.5 Flash","1":"Gemini 2.0 Flash","5":"Gemini 2.5 Flash","11":"Gemini 3 Flash (preview)","16":"Gemini 3.5 Flash","18":"Gemini 3.6 Flash","19":"Gemini 3.7 Flash (intro price)","20":"Gemini 3.8 Flash (intro price)","22":"Gemini 4 Hydrogen"}},
-  {"prov":"Google","grp":"Google","tier":"Flash-Lite","d":[0.15,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,1.5,1.5,2.5,2.5,2.5,2.5,2.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Gemini 1.5 Flash-8B","1":"Gemini 2.0 Flash-Lite","6":"Gemini 2.5 Flash-Lite","16":"Gemini 3.1 Flash-Lite","18":"Gemini 3.5 Flash-Lite"}},
-  {"prov":"xAI","grp":"xAI","tier":"Grok","d":[10,10,10,15,15,15,15,15,15,15,15,15,15,15,6,6,2.5,2.5,6,6,6,6,6],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Grok 2","3":"Grok 3","6":"Grok 4","14":"Grok 4.20","16":"Grok 4.3","18":"Grok 4.5","19":"Grok 4.6","20":"Grok 4.7"}},
-  {"prov":"xAI","grp":"xAI","tier":"Grok Fast","d":[null,null,null,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,null,null,null,null,null,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"3":"Grok 3 mini","8":"Grok 4 Fast","11":"Grok 4.1 Fast"}},
-  {"prov":"xAI","grp":"xAI","tier":"Grok Code","d":[null,null,null,null,null,null,null,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,2.0,2.0,2.0,2.0,2.0,2.0,2.0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],"m":{"7":"Grok Code Fast 1","16":"Grok Build 0.1"}},
-  {"prov":"Mistral","grp":"Mistral","tier":"Large","d":[6,6,6,6,6,6,6,6,6,6,6,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,4.18,2.1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Large 2.1","11":"Large 3","21":"Large 4 (preview)","22":"Large 4"}},
-  {"prov":"Mistral","grp":"Mistral","tier":"Medium","d":[null,null,null,null,2,2,2,2,2,2,2,2,2,2,2,7.5,7.5,7.5,7.5,7.5,7.5,7.5,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"4":"Medium 3","10":"Medium 3.1","15":"Medium 3.5"}},
-  {"prov":"Mistral","grp":"Mistral","tier":"Small","d":[0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6],"u":[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Small 3","2":"Small 3.1","5":"Small 3.2","14":"Small 4"}},
-  {"prov":"Meta","grp":"Meta","tier":"Maverick / Spark","d":[null,null,null,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,4.25,4.25,4.25,4.25,4.25],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"3":"Llama 4 Maverick (host list)","18":"Muse Spark"}},
-  {"prov":"Meta","grp":"Meta","tier":"Scout (host list)","d":[null,null,null,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0],"m":{"3":"Llama 4 Scout"}},
-  {"prov":"Meta","grp":"Meta","tier":"Muse Wonder","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,20,20],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"21":"Muse Wonder"}},
-  {"prov":"DeepSeek","grp":"DeepSeek","tier":"Chat / Flash","d":[1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.28,0.28,0.28,0.28,1.32,1.2,1.2,1.2],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"V3","7":"V3.1","8":"V3.2-Exp","11":"V3.2","15":"V4 Flash","19":"V4 Flash (peak rate)","20":"V4.1 Flash (peak rate)"}},
-  {"prov":"DeepSeek","grp":"DeepSeek","tier":"Reasoner","d":[2.19,2.19,2.19,2.19,2.19,2.19,2.19,2.19,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.28,0.28,0.28,null,null,null,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"R1","7":"V3.1 thinking","8":"V3.2-Exp thinking","11":"V3.2 thinking","15":"V4 Flash thinking"}},
-  {"prov":"DeepSeek","grp":"DeepSeek","tier":"Pro","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3.48,3.48,0.87,0.87,3.96,3.96,3.96,3.96],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"15":"V4 Pro (preview)","17":"V4 Pro (preview)","19":"V4 Pro (peak rate)"}},
-  {"prov":"Qwen","grp":"Qwen","tier":"Max","d":[6.4,6.4,6.4,6.4,6.4,6.4,6.4,6.4,6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,7.5,7.5,7.5,6.0,6.0,6.0,4.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Qwen-Max","8":"Qwen3-Max","16":"Qwen3.7-Max","19":"Qwen3.8-Max","22":"Qwen4-Max"}},
-  {"prov":"Qwen","grp":"Qwen","tier":"Plus","d":[1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,2.4,2.4,3.0,1.6,1.6,1.6,1.6,1.6,1.6,1.6],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0],"m":{"0":"Qwen-Plus","13":"Qwen3.5-Plus","15":"Qwen3.6-Plus","16":"Qwen3.7-Plus"}},
-  {"prov":"Qwen","grp":"Qwen","tier":"Turbo / Flash","d":[0.2,0.2,0.2,0.2,0.2,0.2,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,1.5,1.5,1.5,1.5,0.47,0.47,0.47,0.47],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0],"m":{"0":"Qwen-Turbo","6":"Qwen-Flash","13":"Qwen3.5-Flash","15":"Qwen3.6-Flash","19":"Qwen3.8-Flash"}},
-  {"prov":"MiniMax","grp":"MiniMax","tier":"M-series","d":[1.1,1.1,1.1,1.1,1.1,2.2,2.2,2.2,2.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Text-01","5":"M1","9":"M2","11":"M2.1","13":"M2.5","14":"M2.7","17":"M3"}},
-  {"prov":"MiniMax","grp":"MiniMax","tier":"Highspeed","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"13":"M2.5 lightning","14":"M2.7 highspeed"}},
-  {"prov":"MiniMax","grp":"MiniMax","tier":"Flash","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.6,0.6],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"m":{"21":"M3.1 Flash"}},
-  {"prov":"GLM","grp":"GLM","tier":"GLM","d":[null,null,null,null,null,null,2.2,2.2,2.2,2.2,2.2,2.2,2.2,3.2,3.2,4.4,4.4,4.4,4.4,4.4,4.4,4.4,4.4],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"6":"GLM-4.5","8":"GLM-4.6","11":"GLM-4.7","13":"GLM-5","15":"GLM-5.1","17":"GLM-5.2","19":"GLM-5.3"}},
-  {"prov":"GLM","grp":"GLM","tier":"Air / Flash","d":[null,null,null,null,null,null,1.1,1.1,1.1,1.1,1.1,1.1,1.1,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"6":"GLM-4.5-Air","13":"GLM-4.7-FlashX","19":"GLM-5.3-Flash"}},
-  {"prov":"Kimi","grp":"Kimi","tier":"K-series","d":[null,null,null,null,null,null,2.5,2.5,2.5,2.5,2.5,2.5,3.0,3.0,3.0,4.0,4.0,4.0,15.0,15.0,15.0,10.0,10.0],"u":[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0],"m":{"6":"K2","8":"K2 0905","10":"K2 Thinking","12":"K2.5","15":"K2.6","17":"K2.7 Code","18":"K3","21":"K3.1 Pro"}}
+  {"prov":"Anthropic","grp":"Anthropic","tier":"Fable","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,50,50,50,50,50,40,40],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"17":"Fable 5","20":"Fable 5.1","22":"Fable 5.2"}},
+  {"prov":"Anthropic","grp":"Anthropic","tier":"Opus","d":[75,75,75,75,75,75,75,75,75,75,25,25,25,25,25,25,25,25,25,25,20,20,20,20],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Opus 3","4":"Opus 4","7":"Opus 4.1","10":"Opus 4.5","13":"Opus 4.6","15":"Opus 4.7","16":"Opus 4.8","18":"Opus 5","20":"Opus 5.5","23":"Opus 5.6"}},
+  {"prov":"Anthropic","grp":"Anthropic","tier":"Sonnet","d":[15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,10,10,10,10,10,10,10],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Sonnet 3.5","1":"Sonnet 3.7","4":"Sonnet 4","8":"Sonnet 4.5","13":"Sonnet 4.6","17":"Sonnet 5","20":"Sonnet 5.5","23":"Sonnet 5.6"}},
+  {"prov":"Anthropic","grp":"Anthropic","tier":"Haiku","d":[4,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,0.5,0.5,0.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Haiku 3.5","9":"Haiku 4.5","21":"Haiku 5.5"}},
+  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Frontier","d":[10,10,10,8,8,8,8,10,10,10,10,14,14,14,15,30,30,30,null,null,null,null,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"GPT-4o","3":"GPT-4.1","7":"GPT-5","10":"GPT-5.1","11":"GPT-5.2","14":"GPT-5.4","15":"GPT-5.5"},"hist":1},
+  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Astra","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,50,50,40,40],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"20":"GPT-6 Astra","22":"GPT-6.2 Astra","23":"GPT-6.3 Astra"}},
+  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Sol","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,30,20,10,10,10,10],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"18":"GPT-5.6 Sol","19":"GPT-5.6 Sol","20":"GPT-6.1 Sol","22":"GPT-6.2 Sol"}},
+  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Terra","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,12,12,12,5,5,5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"18":"GPT-5.6 Terra","21":"GPT-6.1 Terra"}},
+  {"prov":"OpenAI","grp":"OpenAI Astra, Sol, Terra and Luna","tier":"Luna","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1.2,1.2,0.5,0.5,0.5,0.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"18":"GPT-5.6 Luna","20":"GPT-6 Luna"}},
+  {"prov":"OpenAI","grp":"OpenAI Mini and Nano","tier":"Mini","d":[0.6,0.6,0.6,1.6,1.6,1.6,1.6,2.0,2.0,2.0,2.0,2.0,2.0,2.0,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"GPT-4o mini","3":"GPT-4.1 mini","7":"GPT-5 mini","14":"GPT-5.4 mini"}},
+  {"prov":"OpenAI","grp":"OpenAI Mini and Nano","tier":"Nano","d":[null,null,null,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,1.25,1.25,1.25,1.25,1.25,1.25,1.25,1.25,1.25,1.25],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"3":"GPT-4.1 nano","7":"GPT-5 nano","14":"GPT-5.4 nano"}},
+  {"prov":"Google","grp":"Google","tier":"Pro","d":[5.0,5.0,5.0,5.0,5.0,10.0,10.0,10.0,10.0,10.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,12.0,10.0,10.0,20.0],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Gemini 1.5 Pro","5":"Gemini 2.5 Pro","10":"Gemini 3 Pro (preview)","13":"Gemini 3.1 Pro (preview)","21":"Gemini 4 Argon (intro price)","22":"Gemini 4 Carbon (intro price)","23":"Gemini 4 Carbon"}},
+  {"prov":"Google","grp":"Google","tier":"Flash","d":[0.3,0.4,0.4,0.4,0.4,2.5,2.5,2.5,2.5,2.5,2.5,3.0,3.0,3.0,3.0,3.0,9.0,9.0,7.5,3.75,3.75,3.75,7.5,7.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0],"m":{"0":"Gemini 1.5 Flash","1":"Gemini 2.0 Flash","5":"Gemini 2.5 Flash","11":"Gemini 3 Flash (preview)","16":"Gemini 3.5 Flash","18":"Gemini 3.6 Flash","19":"Gemini 3.7 Flash (intro price)","20":"Gemini 3.8 Flash (intro price)","22":"Gemini 4 Hydrogen","23":"Gemini Helium"}},
+  {"prov":"Google","grp":"Google","tier":"Flash-Lite","d":[0.15,0.3,0.3,0.3,0.3,0.3,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,1.5,1.5,2.5,2.5,2.5,2.5,2.5,2.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Gemini 1.5 Flash-8B","1":"Gemini 2.0 Flash-Lite","6":"Gemini 2.5 Flash-Lite","16":"Gemini 3.1 Flash-Lite","18":"Gemini 3.5 Flash-Lite"}},
+  {"prov":"xAI","grp":"xAI","tier":"Grok","d":[10,10,10,15,15,15,15,15,15,15,15,15,15,15,6,6,2.5,2.5,6,6,6,6,6,6],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Grok 2","3":"Grok 3","6":"Grok 4","14":"Grok 4.20","16":"Grok 4.3","18":"Grok 4.5","19":"Grok 4.6","20":"Grok 4.7"}},
+  {"prov":"xAI","grp":"xAI","tier":"Grok Fast","d":[null,null,null,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,null,null,null,null,null,null,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"3":"Grok 3 mini","8":"Grok 4 Fast","11":"Grok 4.1 Fast"}},
+  {"prov":"xAI","grp":"xAI","tier":"Grok Code","d":[null,null,null,null,null,null,null,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,2.0,2.0,2.0,2.0,2.0,2.0,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],"m":{"7":"Grok Code Fast 1","16":"Grok Build 0.1"}},
+  {"prov":"Mistral","grp":"Mistral","tier":"Large","d":[6,6,6,6,6,6,6,6,6,6,6,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5,4.18,2.1,2.1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Large 2.1","11":"Large 3","21":"Large 4 (preview)","22":"Large 4"}},
+  {"prov":"Mistral","grp":"Mistral","tier":"Medium","d":[null,null,null,null,2,2,2,2,2,2,2,2,2,2,2,7.5,7.5,7.5,7.5,7.5,7.5,7.5,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"4":"Medium 3","10":"Medium 3.1","15":"Medium 3.5"}},
+  {"prov":"Mistral","grp":"Mistral","tier":"Small","d":[0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6],"u":[0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Small 3","2":"Small 3.1","5":"Small 3.2","14":"Small 4"}},
+  {"prov":"Meta","grp":"Meta","tier":"Maverick / Spark","d":[null,null,null,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,0.85,4.25,4.25,4.25,4.25,4.25,4.25],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"3":"Llama 4 Maverick (host list)","18":"Muse Spark"}},
+  {"prov":"Meta","grp":"Meta","tier":"Scout (host list)","d":[null,null,null,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,0.59,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0],"m":{"3":"Llama 4 Scout"}},
+  {"prov":"Meta","grp":"Meta","tier":"Muse Wonder","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,20,20,20],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"21":"Muse Wonder"}},
+  {"prov":"DeepSeek","grp":"DeepSeek","tier":"Chat / Flash","d":[1.1,1.1,1.1,1.1,1.1,1.1,1.1,1.1,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.28,0.28,0.28,0.28,1.32,1.2,1.2,1.2,1.2],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"V3","7":"V3.1","8":"V3.2-Exp","11":"V3.2","15":"V4 Flash","19":"V4 Flash (peak rate)","20":"V4.1 Flash (peak rate)"}},
+  {"prov":"DeepSeek","grp":"DeepSeek","tier":"Reasoner","d":[2.19,2.19,2.19,2.19,2.19,2.19,2.19,2.19,0.42,0.42,0.42,0.42,0.42,0.42,0.42,0.28,0.28,0.28,null,null,null,null,null,null],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"R1","7":"V3.1 thinking","8":"V3.2-Exp thinking","11":"V3.2 thinking","15":"V4 Flash thinking"}},
+  {"prov":"DeepSeek","grp":"DeepSeek","tier":"Pro","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3.48,3.48,0.87,0.87,3.96,3.96,3.96,3.96,3.96],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"15":"V4 Pro (preview)","17":"V4 Pro (preview)","19":"V4 Pro (peak rate)"}},
+  {"prov":"Qwen","grp":"Qwen","tier":"Max","d":[6.4,6.4,6.4,6.4,6.4,6.4,6.4,6.4,6.0,6.0,6.0,6.0,6.0,6.0,6.0,6.0,7.5,7.5,7.5,6.0,6.0,6.0,4.5,4.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Qwen-Max","8":"Qwen3-Max","16":"Qwen3.7-Max","19":"Qwen3.8-Max","22":"Qwen4-Max"}},
+  {"prov":"Qwen","grp":"Qwen","tier":"Plus","d":[1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,2.4,2.4,3.0,1.6,1.6,1.6,1.6,1.6,1.6,1.6,1.6],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],"m":{"0":"Qwen-Plus","13":"Qwen3.5-Plus","15":"Qwen3.6-Plus","16":"Qwen3.7-Plus"}},
+  {"prov":"Qwen","grp":"Qwen","tier":"Turbo / Flash","d":[0.2,0.2,0.2,0.2,0.2,0.2,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,1.5,1.5,1.5,1.5,0.47,0.47,0.47,0.47,0.47],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0],"m":{"0":"Qwen-Turbo","6":"Qwen-Flash","13":"Qwen3.5-Flash","15":"Qwen3.6-Flash","19":"Qwen3.8-Flash"}},
+  {"prov":"MiniMax","grp":"MiniMax","tier":"M-series","d":[1.1,1.1,1.1,1.1,1.1,2.2,2.2,2.2,2.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,1.2,3.1],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"0":"Text-01","5":"M1","9":"M2","11":"M2.1","13":"M2.5","14":"M2.7","17":"M3","23":"M4"}},
+  {"prov":"MiniMax","grp":"MiniMax","tier":"Highspeed","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,2.4,null,6.2],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"13":"M2.5 lightning","14":"M2.7 highspeed","23":"M4 highspeed"}},
+  {"prov":"MiniMax","grp":"MiniMax","tier":"Flash","d":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.6,0.6,0.6],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0],"m":{"21":"M3.1 Flash"}},
+  {"prov":"GLM","grp":"GLM","tier":"GLM","d":[null,null,null,null,null,null,2.2,2.2,2.2,2.2,2.2,2.2,2.2,3.2,3.2,4.4,4.4,4.4,4.4,4.4,4.4,4.4,4.4,4.4],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"6":"GLM-4.5","8":"GLM-4.6","11":"GLM-4.7","13":"GLM-5","15":"GLM-5.1","17":"GLM-5.2","19":"GLM-5.3","23":"GLM-5.4"}},
+  {"prov":"GLM","grp":"GLM","tier":"Air / Flash","d":[null,null,null,null,null,null,1.1,1.1,1.1,1.1,1.1,1.1,1.1,0.4,0.4,0.4,0.4,0.4,0.4,0.5,0.5,0.5,0.5,0.5],"u":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"m":{"6":"GLM-4.5-Air","13":"GLM-4.7-FlashX","19":"GLM-5.3-Flash"}},
+  {"prov":"Kimi","grp":"Kimi","tier":"K-series","d":[null,null,null,null,null,null,2.5,2.5,2.5,2.5,2.5,2.5,3.0,3.0,3.0,4.0,4.0,4.0,15.0,15.0,15.0,10.0,10.0,10.0],"u":[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0],"m":{"6":"K2","8":"K2 0905","10":"K2 Thinking","12":"K2.5","15":"K2.6","17":"K2.7 Code","18":"K3","21":"K3.1 Pro"}},
 ];
 
 /* ------------------------------------------------------------------
@@ -271,14 +271,17 @@ L.forEach(l => {
   const names = Object.entries(l.m).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   l.firstModel = names[0]; l.lastModel = names[names.length - 1];
   l.events = [];
+  let p = l.s;   // previous month with a price; a tier can skip months and return
   for (let i = l.s + 1; i <= l.e; i++) {
-    if (l.d[i] !== l.d[i - 1]) l.events.push({ l, i, from: l.d[i - 1], to: l.d[i], r: l.d[i] / l.d[i - 1], model: l.m[i] || '' });
+    if (l.d[i] === null) continue;
+    if (l.d[i] !== l.d[p]) l.events.push({ l, i, p, from: l.d[p], to: l.d[i], r: l.d[i] / l.d[p], model: l.m[i] || '' });
+    p = i;
   }
 });
 const tiers = L.filter(l => l.board);
 // headline numbers use only prices confirmed from a dated source
 const sure = tiers.filter(l => !l.u[l.s] && !l.u[l.e]);
-const events = L.filter(l => !l.hist).flatMap(l => l.events).filter(e => !e.l.u[e.i] && !e.l.u[e.i - 1]);
+const events = L.filter(l => !l.hist).flatMap(l => l.events).filter(e => !e.l.u[e.i] && !e.l.u[e.p]);
 const upEvents = events.filter(e => e.r > 1).length;
 const current = sure.filter(l => !l.ended);
 const higher = current.filter(l => l.ratio > 1).length;
@@ -386,7 +389,10 @@ const anyDashSeg = L.some(l => l.u.some(Boolean));
       // flat runs (dashed where unconfirmed) and risers
       const runs = []; let i0 = l.s;
       for (let i = l.s + 1; i <= l.e + 1; i++) {
-        if (i === l.e + 1 || l.d[i] !== l.d[i0] || l.u[i] !== l.u[i0]) { runs.push({ i0, i1: Math.min(i, l.e), v: l.d[i0], u: l.u[i0] }); i0 = i; }
+        if (i === l.e + 1 || l.d[i] !== l.d[i0] || l.u[i] !== l.u[i0]) {
+          if (l.d[i0] !== null) runs.push({ i0, i1: l.d[i] === null ? i - 1 : Math.min(i, l.e), v: l.d[i0], u: l.u[i0] });
+          i0 = i;
+        }
       }
       let paths = '';
       runs.forEach(r => { if (r.i1 > r.i0) paths += `<path d="M${X(r.i0).toFixed(1)} ${Y(r.v).toFixed(1)} L${X(r.i1).toFixed(1)} ${Y(r.v).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="2.2"${r.u ? ' stroke-dasharray="4 3"' : ''}/>`; });

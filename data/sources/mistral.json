@@ -233,6 +233,16 @@
      "status": "VERIFIED",
      "source_url": "https://docs.mistral.ai/inference/pricing",
      "note": "GA Nov 5 2026 per model card https://docs.mistral.ai/models/mistral-large-4-0; $0.70 in / $2.10 out on the live page (18 Nov 2026) and on the 1, 7, 14 Nov snapshots (https://web.archive.org/web/20261101130106id_/https://docs.mistral.ai/inference/pricing). Price fell from $4.18 (Oct 29 snapshot) to $2.10 (Nov 1 snapshot). The live launch post https://mistral.ai/news/mistral-large-4/ now shows $0.7 / $2.1."
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Mistral Large 4 (GA)",
+     "output_usd_per_mtok": 2.1,
+     "launch_month": "Oct 2026",
+     "status": "VERIFIED",
+     "source_url": "https://docs.mistral.ai/inference/pricing",
+     "note": "Live page 28 Dec 2026."
     }
    ]
   },
@@ -653,6 +663,48 @@
      "status": "VERIFIED",
      "source_url": "https://docs.mistral.ai/inference/pricing",
      "note": "Live page 18 Nov 2026 and 1 Nov snapshot."
+    },
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Mistral Small 4",
+     "output_usd_per_mtok": 0.6,
+     "launch_month": "Mar 2026",
+     "status": "VERIFIED",
+     "source_url": "https://docs.mistral.ai/inference/pricing",
+     "note": "Live page 28 Dec 2026. Still a listed GA model after the Mistral 5 previews of 17 Dec 2026."
+    }
+   ]
+  },
+  {
+   "tier": "Mistral 5 Flash",
+   "mapping": "New name from Dec 2026. Mistral publishes no mapping from Small, Medium or Large. Not charted.",
+   "points": [
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Mistral 5 Flash (public preview)",
+     "output_usd_per_mtok": 0.6,
+     "launch_month": "Dec 2026",
+     "status": "VERIFIED",
+     "source_url": "https://docs.mistral.ai/inference/pricing",
+     "note": "Live page 28 Dec 2026. Public preview since 17 Dec 2026."
+    }
+   ]
+  },
+  {
+   "tier": "Mistral 5 Nano",
+   "mapping": "New name from Dec 2026. Mistral publishes no mapping from Small, Medium or Large. Not charted.",
+   "points": [
+    {
+     "month": "Dec 26",
+     "index": 23,
+     "model": "Mistral 5 Nano (public preview)",
+     "output_usd_per_mtok": 0.3,
+     "launch_month": "Dec 2026",
+     "status": "VERIFIED",
+     "source_url": "https://docs.mistral.ai/inference/pricing",
+     "note": "Live page 28 Dec 2026. Public preview since 17 Dec 2026."
     }
    ]
   }
